@@ -67,6 +67,7 @@ ENV OPERATOR=/usr/local/bin/ansible-operator \
 # yum clean all && rm -rf /var/yum/cache/* first
 RUN yum clean all && rm -rf /var/cache/yum/* \
  && yum -y update \
+ && yum install -y ca-certificates brotli \
  && yum install -y libffi-devel openssl-devel python36-devel gcc python3-pip python3-setuptools \
  # todo(camilamacedo) : remove the FEDORA and inotify-tools before 1.0.0 
  # ---- The usage of inotify-tools here is deprecated
@@ -109,6 +110,11 @@ COPY roles/ ${HOME}/roles/[[ end ]]
 COPY playbook.yml ${HOME}/playbook.yml[[ end ]]
 
 ENTRYPOINT ["/tini", "--", "/usr/local/bin/entrypoint"]
+
+RUN dnf -y --disableplugin=subscription-manager update brotli ca-certificates \
+ && update-ca-trust extract \
+ && dnf clean all \
+ && rpm -q brotli ca-certificates
 
 USER ${USER_UID}
 `
