@@ -67,12 +67,15 @@ ENV OPERATOR=/usr/local/bin/ansible-operator \
 # yum clean all && rm -rf /var/yum/cache/* first
 RUN yum clean all && rm -rf /var/cache/yum/* \
  && yum -y update \
+ && yum install -y ca-certificates brotli \
  && yum install -y libffi-devel openssl-devel python36-devel gcc python3-pip python3-setuptools \
  # todo(camilamacedo) : remove the FEDORA and inotify-tools before 1.0.0 
  # ---- The usage of inotify-tools here is deprecated
  && FEDORA=$(case $(arch) in ppc64le|s390x) echo -n fedora-secondary ;; *) echo -n fedora/linux ;; esac) \
- && yum install -y https://dl.fedoraproject.org/pub/$FEDORA/releases/30/Everything/$(arch)/os/Packages/i/inotify-tools-3.14-16.fc30.$(arch).rpm \
+ && yum install -y https://archives.fedoraproject.org/pub/archive/$FEDORA/releases/30/Everything/$(arch)/os/Packages/i/inotify-tools-3.14-16.fc30.$(arch).rpm \
  # ---- 
+ # pip 21.3.1 is the last release supporting Python 3.6.
+ && python3 -m pip install --no-cache-dir --upgrade pip==21.3.1 \
  && pip3 install --no-cache-dir --ignore-installed ipaddress \
       ansible-runner==1.3.4 \
       ansible-runner-http==1.0.0 \
@@ -109,6 +112,11 @@ COPY roles/ ${HOME}/roles/[[ end ]]
 COPY playbook.yml ${HOME}/playbook.yml[[ end ]]
 
 ENTRYPOINT ["/tini", "--", "/usr/local/bin/entrypoint"]
+
+RUN dnf -y --disableplugin=subscription-manager update brotli ca-certificates \
+ && update-ca-trust extract \
+ && dnf clean all \
+ && rpm -q brotli ca-certificates
 
 USER ${USER_UID}
 `

@@ -33,6 +33,7 @@ HELM_ARCHES:="amd64" "ppc64le" "s390x" "arm64"
 SCORECARD_PROXY_ARCHES:="amd64" "ppc64le" "s390x" "arm64"
 
 export CGO_ENABLED:=0
+export GOTOOLCHAIN := go1.26.10
 .DEFAULT_GOAL:=help
 
 .PHONY: help
